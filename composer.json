@@ -2,7 +2,7 @@
   "name": "paragonie/pie-hosted.com",
   "license": "ISC",
   "require": {
-    "php": "^7.3",
+    "php": "^7.3|^8",
     "nikic/fast-route": "^1.2",
     "league/commonmark": "^1",
     "paragonie/constant_time_encoding": "^1|^2",
