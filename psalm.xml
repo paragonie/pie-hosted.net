@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<psalm xmlns="https://getpsalm.org/schema/config" errorLevel="3" autoloader="autoload.php">
+    <projectFiles>
+        <directory name="src" />
+        <file name="autoload.php" />
+        <file name="public/index.php" />
+        <ignoreFiles>
+            <directory name="vendor" />
+        </ignoreFiles>
+    </projectFiles>
+</psalm>

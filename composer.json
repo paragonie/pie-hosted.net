@@ -1,14 +1,16 @@
 {
   "name": "paragonie/pie-hosted.com",
+  "description": "Website for services hosted by Paragon Initiative Enterprises",
   "license": "ISC",
   "require": {
-    "php": "^7.3|^8",
-    "nikic/fast-route": "^1.2",
-    "league/commonmark": "^1",
-    "paragonie/constant_time_encoding": "^1|^2",
-    "paragonie/sodium_compat": "^1.11",
-    "slim/slim": "^3",
-    "twig/twig": "^2.4"
+    "php": "^8.4.3",
+    "nikic/fast-route": "^1.4",
+    "league/commonmark": "^2.10",
+    "paragonie/constant_time_encoding": "^3.1",
+    "paragonie/sodium_compat": "^2.6",
+    "slim/psr7": "^1.8",
+    "slim/slim": "^4.16",
+    "twig/twig": "^3.31"
   },
   "autoload": {
     "psr-4": {
@@ -21,12 +23,12 @@
     }
   },
   "require-dev": {
-    "vimeo/psalm": "^3",
-    "phpunit/phpunit": "^8"
+    "vimeo/psalm": "^7.44",
+    "phpunit/phpunit": "^13.5"
   },
   "scripts": {
-    "start": "php -S 0.0.0.0:1337 -t public public/index.php",
-    "static-analysis": "psalm",
-    "test": "phpunit"
+    "start": "@php -S 0.0.0.0:1337 -t public public/index.php",
+    "static-analysis": "@php vendor/bin/psalm",
+    "test": "@php vendor/bin/phpunit --bootstrap autoload.php test"
   }
 }

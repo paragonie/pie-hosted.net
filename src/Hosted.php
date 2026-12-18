@@ -9,11 +9,14 @@ use FastRoute\{
 use ParagonIE\Hosted\Handler\{
     IndexPage
 };
-use Slim\Http\{
+use Slim\Psr7\{
     Headers,
     Response,
     Stream
 };
+use Slim\ResponseEmitter;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
 
 /**
  * Class Hosted
@@ -21,8 +24,7 @@ use Slim\Http\{
  */
 final class Hosted
 {
-    /** @var \Twig_Environment */
-    protected static $twig;
+    protected static ?Environment $twig = null;
 
     /**
      * @param Response $response
@@ -30,12 +32,7 @@ final class Hosted
      */
     public static function finalizeOutput(Response $response): void
     {
-        foreach ($response->getHeaders() as $name => $values) {
-            foreach ($values as $value) {
-                \header(\sprintf('%s: %s', $name, $value), false);
-            }
-        }
-        echo $response->getBody();
+        (new ResponseEmitter())->emit($response);
         exit(0);
     }
 
@@ -63,19 +60,11 @@ final class Hosted
         });
     }
 
-    /**
-     * @return \Twig_Environment
-     */
-    public static function getTwig(): \Twig_Environment
+    public static function getTwig(): Environment
     {
-        if (!isset(self::$twig)) {
-            self::$twig = new \Twig_Environment(
-                new \Twig_Loader_Filesystem([
-                    HOSTED_ROOT . '/templates'
-                ])
-            );
-        }
-        return self::$twig;
+        return self::$twig ??= new Environment(
+            new FilesystemLoader(HOSTED_ROOT . '/templates')
+        );
     }
 
     /**
@@ -90,7 +79,7 @@ final class Hosted
     public static function renderResponse(
         string $template,
         array $templateVariables = [],
-        Headers $headers = null,
+        ?Headers $headers = null,
         int $statusCode = 200
     ): Response {
         return new Response(
@@ -102,10 +91,9 @@ final class Hosted
         );
     }
 
-        /**
+    /**
      * @param string $template
      * @param array $args
-     * @param array $headers
      * @return string
      */
     public static function render(string $template, array $args = []): string
@@ -123,7 +111,6 @@ final class Hosted
      */
     public static function stringToStream(string $input): Stream
     {
-        /** @var resource $stream */
         $stream = \fopen('php://temp', 'w+');
         if (!\is_resource($stream)) {
             throw new \Error('Could not create stream');

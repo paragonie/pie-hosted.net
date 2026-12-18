@@ -9,37 +9,16 @@ ini_set('display_errors', 'On');
 
 $dispatcher = Hosted::getRouteDispatcher();
 
-// Fetch method and URI from somewhere
-$httpMethod = $_SERVER['REQUEST_METHOD'];
-$uri = $_SERVER['REQUEST_URI'];
+$httpMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$uri = \rawurldecode(\explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]);
 
-// PHP Built-in-Webserver: Show CSS/JS properly.
-$file = $_SERVER['DOCUMENT_ROOT'] . '/' . $uri;
-if (\file_exists($file) && !\is_dir($file)) {
-    $realpath = \realpath($file);
-    if (\strpos($realpath, $_SERVER['DOCUMENT_ROOT']) === 0) {
-        if (\preg_match('/\.(js|css)$/', \strtolower($realpath), $matches)) {
-            $ext = $matches[1];
-            switch($ext) {
-                case 'css':
-                    \header('Content-Type: text/css');
-                    break;
-                case 'js':
-                    \header('Content-Type: application/javascript');
-                    break;
-            }
-            echo \file_get_contents($realpath);
-            exit;
-        }
-    }
+// Let PHP's development server serve existing stylesheets and scripts.
+if (PHP_SAPI === 'cli-server'
+    && \preg_match('/\.(js|css)$/i', $uri)
+    && \is_file(__DIR__ . $uri)
+) {
+    return false;
 }
-
-// Strip query string (?foo=bar) and decode URI
-$pos = strpos($uri, '?');
-if ($pos !== false) {
-    $uri = \substr($uri, 0, $pos);
-}
-$uri = \rawurldecode($uri);
 
 $routeInfo = $dispatcher->dispatch($httpMethod, $uri);
 switch ($routeInfo[0]) {
@@ -48,19 +27,14 @@ switch ($routeInfo[0]) {
         break;
     case FastRoute\Dispatcher::METHOD_NOT_ALLOWED:
         $response = Hosted::getErrorPage(405);
-        // ... 405 Method Not Allowed
         break;
     case FastRoute\Dispatcher::FOUND:
         $handler = $routeInfo[1];
         $vars = $routeInfo[2];
         if (\class_exists($handler)) {
-            $obj = new $handler;
-            $response = $obj(...$vars);
-        } elseif (\function_exists($handler)) {
-            $response = $handler(...$vars);
-        } else {
-            $response = Hosted::getErrorPage();
+            $handler = new $handler();
         }
+        $response = \is_callable($handler) ? $handler(...$vars) : Hosted::getErrorPage();
         break;
     default:
         $response = Hosted::getErrorPage();
